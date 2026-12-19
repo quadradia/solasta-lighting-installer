@@ -38,6 +38,17 @@ function userManager(): UserManager {
   return manager
 }
 
+/**
+ * Finishes the redirect back from the Identity Server once per page load. The root layout shows
+ * a loading screen (and no routes) while the status is loading, so the provider must finish the
+ * callback itself: waiting for the callback screen to mount would wait forever.
+ */
+let callback: Promise<User> | null = null
+function finishCallback(): Promise<User> {
+  callback ??= userManager().signinRedirectCallback()
+  return callback
+}
+
 function toUser(user: User | null): SignedInUser | null {
   if (!user || (user.expired && !user.refresh_token)) return null
   return { id: user.profile.sub, name: nameFromClaims(user.profile), email: user.profile.email }
@@ -61,12 +72,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     um.events.addUserLoaded(onLoaded)
     um.events.addUserUnloaded(onUnloaded)
     um.events.addSilentRenewError((e) => setError(e.message))
-    void um.getUser().then((u) => {
-      const signedIn = toUser(u)
-      setUser(signedIn)
-      // A callback page finishes sign-in itself; everything else decides now.
-      if (window.location.pathname !== '/callback') setStatus(signedIn ? 'signedIn' : 'signedOut')
-    })
+    if (window.location.pathname === '/callback') {
+      finishCallback().then(
+        (u) => {
+          setUser(toUser(u))
+          setStatus('signedIn')
+        },
+        (e: unknown) => {
+          setError(e instanceof Error ? e.message : 'Sign-in failed.')
+          setStatus('signedOut')
+        },
+      )
+    } else {
+      void um.getUser().then((u) => {
+        const signedIn = toUser(u)
+        setUser(signedIn)
+        setStatus(signedIn ? 'signedIn' : 'signedOut')
+      })
+    }
     return () => {
       um.events.removeUserLoaded(onLoaded)
       um.events.removeUserUnloaded(onUnloaded)
@@ -102,14 +125,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return current && !current.expired ? current.access_token : null
       },
       async completeSignIn() {
+        // The same sign-in the provider finished on load; only the place to return to is new here.
         try {
-          const signedIn = await userManager().signinRedirectCallback()
-          setUser(toUser(signedIn))
-          setStatus('signedIn')
+          const signedIn = await finishCallback()
           return safeReturnTo((signedIn.state as { returnTo?: string } | undefined)?.returnTo)
-        } catch (e) {
-          setError(e instanceof Error ? e.message : 'Sign-in failed.')
-          setStatus('signedOut')
+        } catch {
           return '/'
         }
       },
