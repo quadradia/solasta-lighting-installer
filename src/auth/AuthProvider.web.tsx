@@ -130,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const signedIn = await finishCallback()
           return safeReturnTo((signedIn.state as { returnTo?: string } | undefined)?.returnTo)
         } catch {
-          return '/'
+          return '/sign-in'
         }
       },
     }),
