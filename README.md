@@ -29,7 +29,15 @@ npm run web                  # http://localhost:5176
 
 ## Deploying the PWA
 
-`npm run build:web` and serve `dist/` as static files over HTTPS with every unknown path falling back to `index.html` (single-page app; `/callback` and `/jobs/...` are client routes). Serve `sw.js` and `index.html` with `Cache-Control: no-cache` so new builds reach phones; the hashed files under `_expo/` can be cached forever. Add the site's `/callback` URL and origin to the `solasta-installer` client.
+Production is the Cloudflare Worker `solasta-lighting-installer` (static assets only, like the admin app) at `https://installers.mysolasta.com`:
+
+```powershell
+git checkout main; git pull
+npm ci
+npm run deploy   # build:web with .env.production, then wrangler deploy
+```
+
+`.env.production` holds the production Identity Server, tenant and API. The origin must be in the `solasta-installer` client's redirect, post-logout and CORS lists (NOAH Identity Server migration `20261219_1530_AddSolastaInstallerClient`) and in the API's `Cors:AllowedOrigins`. `public/_headers` keeps `index.html`, `sw.js` and `manifest.json` uncached so new builds reach installed apps; the hashed files under `_expo/` are cached for a year. Unknown paths fall back to `index.html` (`/callback` and `/jobs/...` are client routes).
 
 Installing on a phone: open the site in Safari (iPhone: Share > Add to Home Screen) or Chrome (Install app).
 

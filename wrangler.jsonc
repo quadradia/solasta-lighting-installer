@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Static assets only: the installer app is a PWA with no Worker code.
+  "name": "solasta-lighting-installer",
+  // Cloudflare account that owns mysolasta.com (not a secret).
+  "account_id": "246c5ba5d1b6a3a0d952e81e1efdea9a",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  // Cloudflare creates the DNS record and certificate for this custom domain on deploy.
+  // installers.mysolasta.com must match the solasta-installer client's redirect URIs and the API's CORS origins.
+  "routes": [{ "pattern": "installers.mysolasta.com", "custom_domain": true }],
+  "workers_dev": false
+}
