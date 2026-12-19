@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Solasta Installer",
+    "slug": "solasta-lighting-installer",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "solasta-installer",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#09131a",
+    "ios": {
+      "bundleIdentifier": "com.mysolasta.installer",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.mysolasta.installer",
+      "adaptiveIcon": {
+        "backgroundColor": "#09131a",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "name": "Solasta Installer",
+      "shortName": "Installer",
+      "themeColor": "#09131a",
+      "backgroundColor": "#09131a",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#09131a",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
